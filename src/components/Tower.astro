@@ -1,0 +1,112 @@
+---
+/**
+ * La torre de AItamos: diseño propio, hexagonal y facetado.
+ * Las ventanas se generan con una semilla fija, así la torre siempre se ve igual.
+ */
+let seed = 7;
+const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+const TOP = 380, BASE = 1800, CX = 300;
+const halfAt = (y: number) => 68 + (130 - 68) * ((y - TOP) / (BASE - TOP)); // media anchura de la torre a la altura y
+
+type Win = { x: number; y: number; o: number; gold: boolean };
+const windows: Win[] = [];
+for (let y = TOP + 26; y < BASE - 10; y += 22) {
+  const h = halfAt(y);
+  const cols = 6;
+  for (let side = -1; side <= 1; side += 2) {
+    for (let i = 0; i < cols; i++) {
+      const t = (i + 0.5) / cols;
+      const x = side < 0 ? CX - h + t * h : CX + t * h;
+      const r = rand();
+      if (r < 0.35) continue;
+      windows.push({ x: x - 4, y, o: r > 0.9 ? 0.95 : r > 0.7 ? 0.55 : 0.18, gold: r > 0.97 });
+    }
+  }
+}
+const edgeL = `M${CX - 68},${TOP} L${CX - 130},${BASE}`;
+const edgeR = `M${CX + 68},${TOP} L${CX + 130},${BASE}`;
+---
+<svg class="tower-svg" viewBox="0 0 600 1800" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+  <defs>
+    <filter id="tw-glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="5" result="b" />
+      <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+    <radialGradient id="tw-halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#2EE6FF" stop-opacity=".45" />
+      <stop offset=".45" stop-color="#2EE6FF" stop-opacity=".12" />
+      <stop offset="1" stop-color="#2EE6FF" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="tw-left" x1="0" x2="1">
+      <stop offset="0" stop-color="#070D19" /><stop offset="1" stop-color="#0E1830" />
+    </linearGradient>
+    <linearGradient id="tw-right" x1="0" x2="1">
+      <stop offset="0" stop-color="#16233F" /><stop offset="1" stop-color="#0A1222" />
+    </linearGradient>
+    <linearGradient id="tw-beam" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#2EE6FF" stop-opacity="0" />
+      <stop offset="1" stop-color="#2EE6FF" stop-opacity=".35" />
+    </linearGradient>
+  </defs>
+
+  <!-- halo detrás de la corona -->
+  <circle class="tw-halo" cx="300" cy="170" r="300" fill="url(#tw-halo)" />
+  <!-- haz de luz hacia el cielo -->
+  <polygon class="tw-beam" points="292,0 308,0 330,-900 270,-900" fill="url(#tw-beam)" />
+
+  <!-- cuerpo -->
+  <polygon points={`${CX - 68},${TOP} ${CX},${TOP} ${CX},${BASE} ${CX - 130},${BASE}`} fill="url(#tw-left)" />
+  <polygon points={`${CX},${TOP} ${CX + 68},${TOP} ${CX + 130},${BASE} ${CX},${BASE}`} fill="url(#tw-right)" />
+
+  <!-- ventanas -->
+  <g class="tw-windows">
+    {windows.map((w) => (
+      <rect x={w.x} y={w.y} width="8" height="5" rx="1" fill={w.gold ? '#FFB627' : '#2EE6FF'} opacity={w.o} />
+    ))}
+  </g>
+
+  <!-- plataforma lateral -->
+  <polygon points="366,520 486,520 474,538 364,538" fill="#16213A" stroke="#2EE6FF" stroke-opacity=".5" />
+  <circle cx="480" cy="529" r="3" fill="#FFB627" class="tw-blink" />
+  <circle cx="420" cy="529" r="2" fill="#FFB627" opacity=".7" />
+
+  <!-- costuras de luz -->
+  <g filter="url(#tw-glow)" class="tw-seams">
+    <path d={edgeL} stroke="#2EE6FF" stroke-width="2" stroke-opacity=".7" />
+    <path d={edgeR} stroke="#2EE6FF" stroke-width="2" stroke-opacity=".5" />
+    <path d={`M${CX},${TOP} L${CX},${BASE}`} stroke="#2EE6FF" stroke-width="1.5" stroke-opacity=".35" />
+  </g>
+
+  <!-- cuello y letrero -->
+  <polygon points="210,330 390,330 368,380 232,380" fill="#0E1626" stroke="#24324D" />
+  <polygon points="240,300 360,300 330,210 270,210" fill="#0B1322" stroke="#24324D" />
+  <g class="tw-sign">
+    <rect x="186" y="290" width="228" height="44" rx="6" fill="#0E1626" stroke="#2EE6FF" stroke-width="2" filter="url(#tw-glow)" />
+    <text x="300" y="322" text-anchor="middle" font-family="'Chakra Petch', Arial, sans-serif" font-size="30" font-weight="700" letter-spacing="1">
+      <tspan fill="#2EE6FF">AI</tspan><tspan fill="#E8F1FF">tamos</tspan>
+    </text>
+  </g>
+
+  <!-- corona: el isotipo de la marca en grande -->
+  <g class="tw-crown" filter="url(#tw-glow)">
+    <polygon points="300,72 364,109 364,183 300,220 236,183 236,109" fill="#070B14" stroke="#2EE6FF" stroke-width="6" stroke-linejoin="round" />
+    <path d="M300 100 L335 188 H317 L300 142 L283 188 H265 Z" fill="#E8F1FF" />
+    <circle class="tw-core" cx="300" cy="166" r="7" fill="#FFB627" />
+  </g>
+
+  <!-- aguja con luz de aviación -->
+  <line x1="300" y1="72" x2="300" y2="6" stroke="#93A4C3" stroke-width="3" />
+  <circle cx="300" cy="6" r="4" fill="#E0243A" class="tw-blink" />
+</svg>
+
+<style>
+  .tower-svg { width: 100%; height: 100%; overflow: visible; }
+  .tw-blink { animation: twblink 1.6s steps(1) infinite; }
+  .tw-core { animation: twcore 2.4s ease-in-out infinite; transform-origin: 300px 166px; transform-box: view-box; }
+  @keyframes twblink { 50% { opacity: .15; } }
+  @keyframes twcore { 50% { opacity: .55; } }
+  @media (prefers-reduced-motion: reduce) {
+    .tw-blink, .tw-core { animation: none; }
+  }
+</style>

@@ -1,0 +1,72 @@
+---
+import FloorHead from '../FloorHead.astro';
+---
+<section class="floor taller" id="piso-05" data-floor="05" data-floor-name="Taller web">
+  <div class="taller-pin" data-pin-build>
+    <div class="wrap taller-grid">
+      <div>
+        <FloorHead num="05" name="Taller web" title='Webs que se <span class="c">construyen</span> para vender.' />
+        <ul class="feat" data-stagger>
+          <li><b>Landings y webs corporativas</b><span>Rápidas, claras y hechas para que te escriban.</span></li>
+          <li><b>SEO desde el inicio</b><span>Que Google te encuentre sin trucos raros.</span></li>
+          <li><b>Animaciones que impresionan</b><span>Como esta torre. Tu web también puede contar una historia.</span></li>
+          <li><b>Conectadas a tu IA</b><span>Formularios, chat y CRM trabajando juntos.</span></li>
+        </ul>
+      </div>
+
+      <div class="browser panel" aria-hidden="true">
+        <div class="browser-bar">
+          <span></span><span></span><span></span>
+          <div class="url">tunegocio.com</div>
+          <span class="build-pct hud-label"><span data-build-pct>0</span>%</span>
+        </div>
+        <div class="site">
+          <div class="b nav" data-b></div>
+          <div class="b hero-t" data-b></div>
+          <div class="b hero-s" data-b></div>
+          <div class="b hero-btn" data-b></div>
+          <div class="b hero-img" data-b></div>
+          <div class="row">
+            <div class="b card" data-b></div><div class="b card" data-b></div><div class="b card" data-b></div>
+          </div>
+        </div>
+        <div class="build-label hud-label" data-build-label>// Plano</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .taller { padding: 0; }
+  .taller-pin { min-height: 100vh; display: flex; align-items: center; padding: var(--space-24) 0; }
+  .taller-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 64px; align-items: center; }
+  .feat { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; }
+  .feat li { display: grid; gap: 2px; padding-left: 22px; position: relative; }
+  .feat li::before { content: ''; position: absolute; left: 0; top: 9px; width: 8px; height: 8px; border: 2px solid var(--reactor); transform: rotate(45deg); }
+  .feat b { font-family: var(--font-display); font-size: 19px; }
+  .feat span { color: var(--tinta-suave); font-size: 15px; }
+  .browser { padding: 0; overflow: hidden; }
+  .browser-bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--linea); }
+  .browser-bar > span:not(.build-pct) { width: 10px; height: 10px; border-radius: 50%; background: var(--linea); }
+  .url { flex: 1; margin-left: 10px; font: 500 12px var(--font-mono); color: var(--tinta-suave); background: var(--noche); padding: 6px 12px; border-radius: var(--radius-sm); }
+  .site { position: relative; display: grid; gap: 14px; padding: 22px; grid-template-columns: 1.2fr 1fr; }
+  .b { border: 1.5px dashed rgba(46, 230, 255, .55); border-radius: 6px; background: transparent; }
+  .nav { grid-column: 1 / -1; height: 26px; }
+  .hero-t { height: 56px; }
+  .hero-s { height: 34px; grid-column: 1; }
+  .hero-btn { height: 34px; width: 46%; grid-column: 1; }
+  .hero-img { grid-column: 2; grid-row: 2 / span 3; }
+  .row { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .card { height: 92px; }
+  /* estado construido: lo pone el script con --built entre 0 y 1 */
+  .b.on { border-style: solid; border-color: transparent; }
+  .nav.on { background: linear-gradient(90deg, var(--panel-alto) 0 30%, transparent 30%); }
+  .hero-t.on { background: linear-gradient(90deg, var(--tinta) 0 80%, transparent 80%); opacity: .9; }
+  .hero-s.on { background: repeating-linear-gradient(var(--linea) 0 8px, transparent 8px 13px); }
+  .hero-btn.on { background: var(--reactor); box-shadow: var(--glow); }
+  .hero-img.on { background: radial-gradient(circle at 60% 40%, rgba(255, 182, 39, .7), transparent 30%), linear-gradient(135deg, #0B3A4A, #16213A); }
+  .card.on { background: var(--panel-alto); border-color: var(--linea); }
+  .build-label { position: absolute; right: 18px; bottom: 14px; }
+  .build-pct { color: var(--reactor); margin-left: 6px; }
+  @media (max-width: 900px) { .taller-grid { grid-template-columns: 1fr; gap: 40px; } }
+</style>

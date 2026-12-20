@@ -1,0 +1,15 @@
+---
+interface Props { num: string; name: string; title: string; lead?: string; center?: boolean }
+const { num, name, title, lead, center = false } = Astro.props;
+---
+<header class:list={['floor-head', { center }]}>
+  <span class="hud-label">// Piso {num} · {name}</span>
+  <h2 class="floor-title" data-decrypt set:html={title} />
+  {lead && <p class="floor-lead" data-reveal>{lead}</p>}
+</header>
+
+<style>
+  .floor-head { position: relative; margin-bottom: 56px; }
+  .floor-head.center { text-align: center; }
+  .floor-head.center .floor-title, .floor-head.center .floor-lead { margin-inline: auto; }
+</style>

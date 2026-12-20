@@ -1,0 +1,68 @@
+---
+import { floors } from '../floors';
+---
+<nav class="elevator" aria-label="Pisos de la torre">
+  <div class="el-display panel">
+    <span class="hud-label">Piso</span>
+    <span class="el-num" data-el-num>07</span>
+    <span class="el-name" data-el-name>Sala de control</span>
+    <span class="el-arrow" aria-hidden="true">▼</span>
+  </div>
+  <ol class="el-list">
+    {floors.map((f) => (
+      <li>
+        <a href={`#${f.id}`} data-scrollto data-el-link={f.id}>
+          <span class="el-dot"></span><span class="el-code">{f.num}</span><span class="el-label">{f.name}</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+  <div class="el-shaft" aria-hidden="true"><span class="el-car" data-el-car></span></div>
+</nav>
+
+<style>
+  .elevator {
+    position: fixed; right: 24px; top: 50%; z-index: 50;
+    translate: 0 -50%;
+    display: grid; grid-template-columns: auto 6px; gap: 14px; align-items: stretch;
+    opacity: 0; visibility: hidden;
+    transition: opacity .4s, visibility .4s;
+  }
+  .elevator.is-on { opacity: 1; visibility: visible; }
+  .el-display { grid-column: 1; padding: 12px 16px; display: grid; gap: 2px; min-width: 168px; }
+  .el-num { font: 700 44px/1 var(--font-display); color: var(--tinta); }
+  .el-name { font: 500 11px/1.3 var(--font-mono); color: var(--tinta-suave); text-transform: uppercase; letter-spacing: .08em; }
+  .el-arrow { position: absolute; right: 14px; top: 14px; color: var(--reactor); font-size: 12px; animation: elarrow 1.2s ease-in-out infinite; }
+  @keyframes elarrow { 50% { transform: translateY(4px); opacity: .4; } }
+  .el-list { grid-column: 1; list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .el-list a {
+    display: grid; grid-template-columns: 8px 26px 1fr; align-items: center; gap: 8px;
+    padding: 4px 8px; border-radius: var(--radius-sm);
+    font: 500 11px/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase;
+    color: var(--tinta-suave);
+  }
+  .el-list a:hover { text-decoration: none; color: var(--tinta); background: rgba(46, 230, 255, .06); }
+  .el-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--linea); }
+  .el-list a.is-active { color: var(--tinta); }
+  .el-list a.is-active .el-dot { background: var(--reactor); box-shadow: 0 0 10px var(--reactor); }
+  .el-list a.is-active .el-code { color: var(--reactor); }
+  .el-shaft { grid-column: 2; grid-row: 1 / span 2; position: relative; background: var(--linea); border-radius: 3px; }
+  .el-car { position: absolute; left: -2px; top: 0; width: 10px; height: 24px; border-radius: 3px; background: var(--reactor); box-shadow: 0 0 12px var(--reactor); }
+
+  /* pantallas medianas: versión compacta para no tapar el contenido */
+  @media (max-width: 1640px) {
+    .el-display { min-width: 0; padding: 10px 12px; }
+    .el-num { font-size: 32px; }
+    .el-name, .el-arrow, .el-label { display: none; }
+    .el-list a { grid-template-columns: 8px 18px; gap: 6px; padding: 3px 4px; }
+  }
+  @media (max-width: 1100px) {
+    .el-list, .el-shaft { display: none; }
+    .elevator { top: auto; bottom: 16px; right: 16px; translate: none; }
+    .el-display { min-width: 0; padding: 8px 12px; grid-template-columns: auto auto; column-gap: 10px; align-items: baseline; }
+    .el-num { font-size: 28px; }
+    .el-name { grid-column: 1 / -1; }
+    .el-arrow { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .el-arrow { animation: none; } }
+</style>

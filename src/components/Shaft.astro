@@ -1,0 +1,37 @@
+---
+/** El viaje en ascensor entre dos pisos. */
+interface Props { to: string; name: string }
+const { to, name } = Astro.props;
+---
+<div class="shaft" data-shaft aria-hidden="true">
+  <div class="shaft-rail l"></div>
+  <div class="shaft-rail r"></div>
+  <div class="shaft-bars" data-shaft-bars>
+    {Array.from({ length: 9 }).map((_, i) => <span style={`top:${i * 12.5}%`}></span>)}
+  </div>
+  <div class="shaft-read">
+    <span class="hud-label">▼ Descendiendo</span>
+    <span class="shaft-num" data-shaft-num>{to}</span>
+    <span class="shaft-name">{name}</span>
+  </div>
+</div>
+
+<style>
+  .shaft { position: relative; height: 58vh; overflow: hidden; }
+  .shaft::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(var(--noche), #08101E 30%, #08101E 70%, var(--noche));
+  }
+  .shaft-rail { position: absolute; top: 0; bottom: 0; width: 2px; background: linear-gradient(transparent, var(--linea) 20%, var(--linea) 80%, transparent); }
+  .shaft-rail.l { left: calc(50% - 210px); }
+  .shaft-rail.r { left: calc(50% + 210px); }
+  .shaft-bars { position: absolute; inset: -50% 0; }
+  .shaft-bars span {
+    position: absolute; left: calc(50% - 200px); width: 400px; height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(46, 230, 255, .7), transparent);
+    box-shadow: 0 0 18px rgba(46, 230, 255, .5);
+  }
+  .shaft-read { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; }
+  .shaft-num { font: 700 clamp(96px, 16vw, 200px)/1 var(--font-display); color: transparent; -webkit-text-stroke: 2px var(--reactor); text-shadow: 0 0 40px rgba(46, 230, 255, .25); }
+  .shaft-name { font: 500 13px var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--tinta-suave); }
+</style>

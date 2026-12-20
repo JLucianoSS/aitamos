@@ -1,0 +1,38 @@
+---
+import FloorHead from '../FloorHead.astro';
+const faqs = [
+  { q: '¿Cuánto cuesta un proyecto?', a: 'Depende de lo que necesites. Después de la llamada de diagnóstico te damos un precio cerrado, sin sorpresas.' },
+  { q: '¿Cuánto tiempo toma?', a: 'Una landing puede estar lista en 1 a 2 semanas; una automatización sencilla, en días. Te damos fechas claras desde el inicio.' },
+  { q: '¿Necesito saber de tecnología?', a: 'Para nada. Te explicamos todo en simple y te dejamos todo listo para usar.' },
+  { q: '¿Trabajan solo en Perú?', a: 'Somos de Perú, pero trabajamos de forma remota con clientes de cualquier país.' },
+  { q: '¿Qué pasa después de la entrega?', a: 'Seguimos contigo: soporte, ajustes y mejoras. Por algo nos llamamos AItamos.' },
+];
+---
+<section class="floor boveda" id="piso-01" data-floor="01" data-floor-name="Bóveda">
+  <div class="wrap boveda-wrap">
+    <FloorHead num="01" name="Bóveda" title='Preguntas <span class="c">frecuentes.</span>' />
+    <div class="terminal panel" data-reveal>
+      <div class="term-bar"><span class="hud-label">aitamos@boveda:~$ faq --listar</span></div>
+      {faqs.map((f, i) => (
+        <details name="faq" open={i === 0}>
+          <summary><span class="prompt">&gt;</span> {f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .boveda-wrap { max-width: 860px; }
+  .terminal { padding: 0; overflow: hidden; }
+  .term-bar { padding: 14px 22px; border-bottom: 1px solid var(--linea); background: rgba(7, 11, 20, .6); }
+  details { border-bottom: 1px solid var(--linea); }
+  details:last-child { border-bottom: 0; }
+  summary { list-style: none; cursor: pointer; padding: 18px 22px; font: 600 18px var(--font-display); display: flex; gap: 12px; align-items: center; }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { background: rgba(46, 230, 255, .04); }
+  .prompt { color: var(--reactor); font-family: var(--font-mono); transition: transform .2s; }
+  details[open] .prompt { transform: rotate(90deg); }
+  details p { padding: 0 22px 20px 48px; margin: 0; color: var(--tinta-suave); }
+</style>

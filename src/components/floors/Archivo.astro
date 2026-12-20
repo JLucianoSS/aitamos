@@ -1,0 +1,45 @@
+---
+import FloorHead from '../FloorHead.astro';
+// Proyectos de ejemplo: reemplázalos por los tuyos cuando los tengas.
+const files = [
+  { id: 'EXP-001', tag: 'IA · WhatsApp', t: 'Chatbot de reservas para restaurante', d: 'Toma pedidos y reservas solo, y avisa a cocina.' },
+  { id: 'EXP-002', tag: 'Web · Animación', t: 'Landing para estudio de arquitectura', d: 'Recorrido en scroll por sus proyectos.' },
+  { id: 'EXP-003', tag: 'Automatización', t: 'De formulario a CRM en segundos', d: 'Cada lead llega clasificado y con seguimiento automático.' },
+  { id: 'EXP-004', tag: 'Contenido', t: 'Serie de reels para marca personal', d: 'Guiones con IA, edición con estilo propio.' },
+];
+---
+<section class="floor archivo" id="piso-02" data-floor="02" data-floor-name="Archivo">
+  <div class="grid-bg"></div>
+  <div class="wrap">
+    <FloorHead num="02" name="Archivo" title='Expedientes <span class="c">abiertos.</span>' lead="Algunos ejemplos de lo que podemos construir para ti. Pasa el mouse por encima de cada expediente." />
+    <div class="files" data-stagger>
+      {files.map((f) => (
+        <article class="file panel" data-tilt>
+          <div class="file-top"><span class="hud-label">{f.id}</span><span class="tag">{f.tag}</span></div>
+          <div class="file-art" aria-hidden="true"><span></span><span></span><span></span></div>
+          <h3>{f.t}</h3>
+          <p>{f.d}</p>
+          <span class="demo">Proyecto de ejemplo</span>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .files { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; perspective: 900px; }
+  .file { transition: transform .25s ease-out, border-color .25s, box-shadow .25s; transform-style: preserve-3d; }
+  .file:hover { border-color: rgba(46, 230, 255, .5); box-shadow: 0 20px 60px rgba(46, 230, 255, .12); }
+  .file-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .tag { font: 500 10px var(--font-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--dorado); }
+  .file-art { height: 110px; margin: 16px 0; border-radius: var(--radius-sm); border: 1px solid var(--linea); background: repeating-linear-gradient(0deg, rgba(46, 230, 255, .05) 0 2px, transparent 2px 6px), var(--noche); position: relative; overflow: hidden; }
+  .file-art span { position: absolute; left: 14px; height: 6px; border-radius: 3px; background: rgba(46, 230, 255, .5); }
+  .file-art span:nth-child(1) { top: 22px; width: 50%; }
+  .file-art span:nth-child(2) { top: 44px; width: 70%; opacity: .6; }
+  .file-art span:nth-child(3) { top: 66px; width: 35%; background: var(--dorado); opacity: .8; }
+  .file h3 { font-size: 19px; margin-bottom: 6px; }
+  .file p { font-size: 14px; color: var(--tinta-suave); margin-bottom: 12px; }
+  .demo { font: 500 10px var(--font-mono); text-transform: uppercase; letter-spacing: .1em; color: var(--tinta-suave); border: 1px solid var(--linea); padding: 3px 8px; border-radius: var(--radius-sm); }
+  @media (max-width: 1000px) { .files { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .files { grid-template-columns: 1fr; } }
+</style>

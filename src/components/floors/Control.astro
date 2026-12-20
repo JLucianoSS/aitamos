@@ -1,0 +1,66 @@
+---
+import FloorHead from '../FloorHead.astro';
+---
+<section class="floor control" id="piso-07" data-floor="07" data-floor-name="Sala de control">
+  <div class="grid-bg"></div>
+  <div class="wrap control-grid">
+    <div>
+      <FloorHead num="07" name="Sala de control" title='Somos <span class="c">AI</span>tamos.' />
+      <div data-reveal>
+        <p class="floor-lead">El nombre lo dice todo: <strong>"ahí estamos"</strong>, como decimos en Perú, y la <span class="c">IA</span> que pone a correr cada proyecto.</p>
+        <p class="dim">Hacemos que la inteligencia artificial trabaje para tu negocio: respondemos más rápido, automatizamos lo repetitivo y construimos tu presencia digital. Sin humo y sin jerga. Y cuando nos necesitas, ahí estamos.</p>
+      </div>
+      <div class="stats" data-stagger>
+        <div class="stat panel"><span class="stat-n" data-count="24">0</span><span class="stat-u">/7</span><span class="hud-label">Tu negocio trabajando</span></div>
+        <div class="stat panel"><span class="stat-n">x</span><span class="stat-n" data-count="10">0</span><span class="hud-label">Más rápido con IA</span></div>
+        <div class="stat panel"><span class="stat-n" data-count="100">0</span><span class="stat-u">%</span><span class="hud-label">A tu medida</span></div>
+      </div>
+    </div>
+
+    <aside class="profile panel" data-assemble>
+      <div class="profile-top">
+        <span class="hud-label">Perfil · Fundador</span>
+        <span class="status"><i></i>Online</span>
+      </div>
+      <div class="profile-avatar" aria-hidden="true">
+        <svg viewBox="0 0 96 96"><polygon points="48,6 84.4,27 84.4,69 48,90 11.6,69 11.6,27" fill="none" stroke="#2EE6FF" stroke-width="3"/><text x="48" y="58" text-anchor="middle" font-family="Chakra Petch" font-weight="700" font-size="28" fill="#E8F1FF">JL</text></svg>
+      </div>
+      <h3>Jorge Luciano</h3>
+      <p class="dim">Fundador de AItamos. Construye con IA y te muestra el proceso en sus redes.</p>
+      <dl class="readout">
+        <div><dt>Base</dt><dd>Perú · remoto</dd></div>
+        <div><dt>Especialidad</dt><dd>IA · automatización · web</dd></div>
+        <div><dt>Instagram</dt><dd><a href="https://instagram.com/jorgeluciano" target="_blank" rel="noopener">@jorgeluciano</a></dd></div>
+        <div><dt>TikTok</dt><dd><a href="https://tiktok.com/@lucianodepp" target="_blank" rel="noopener">@lucianodepp</a></dd></div>
+      </dl>
+      <div class="scanline" aria-hidden="true"></div>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .control-grid { display: grid; grid-template-columns: 1.25fr .9fr; gap: 64px; align-items: center; position: relative; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 36px; }
+  .stat { padding: 18px; }
+  .stat-n, .stat-u { font: 700 40px/1 var(--font-display); color: var(--reactor); }
+  .stat-u { font-size: 22px; color: var(--tinta-suave); }
+  .stat .hud-label { display: block; margin-top: 10px; color: var(--tinta-suave); font-size: 10px; }
+  .profile { padding: 28px; overflow: hidden; }
+  .profile-top { display: flex; justify-content: space-between; align-items: center; }
+  .status { display: inline-flex; gap: 8px; align-items: center; font: 500 11px var(--font-mono); text-transform: uppercase; color: #7CF2A4; letter-spacing: .1em; }
+  .status i { width: 8px; height: 8px; border-radius: 50%; background: #7CF2A4; box-shadow: 0 0 10px #7CF2A4; }
+  .profile-avatar { width: 96px; margin: 24px 0 16px; }
+  .profile h3 { font-size: 30px; margin-bottom: 8px; }
+  .readout { margin: 20px 0 0; display: grid; gap: 0; }
+  .readout div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--linea); }
+  .readout dt { font: 500 11px var(--font-mono); text-transform: uppercase; letter-spacing: .1em; color: var(--tinta-suave); }
+  .readout dd { margin: 0; font-size: 14px; text-align: right; }
+  .scanline { position: absolute; left: 0; right: 0; top: 0; height: 80px; background: linear-gradient(transparent, rgba(46, 230, 255, .08), transparent); animation: scan 4s linear infinite; pointer-events: none; }
+  @keyframes scan { from { transform: translateY(-80px); } to { transform: translateY(560px); } }
+  @media (max-width: 900px) {
+    .control-grid { grid-template-columns: 1fr; gap: 40px; }
+    .stats { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .stat-n { font-size: 30px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .scanline { animation: none; display: none; } }
+</style>

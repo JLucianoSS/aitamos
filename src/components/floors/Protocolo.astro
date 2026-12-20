@@ -1,0 +1,43 @@
+---
+import FloorHead from '../FloorHead.astro';
+const steps = [
+  { n: '01', t: 'Diagnóstico', d: 'Una llamada para entender tu negocio, qué te quita tiempo y qué quieres lograr.' },
+  { n: '02', t: 'Diseño', d: 'Te proponemos la solución, con alcance, tiempos y precio claros. Sin letra chica.' },
+  { n: '03', t: 'Construcción', d: 'Lo armamos con IA y te mostramos avances. Tú opinas, nosotros ajustamos.' },
+  { n: '04', t: 'Lanzamiento', d: 'Lo ponemos a funcionar, te enseñamos a usarlo y seguimos contigo. Ahí estamos.' },
+];
+---
+<section class="floor proto" id="piso-03" data-floor="03" data-floor-name="Protocolo">
+  <div class="wrap">
+    <FloorHead num="03" name="Protocolo" title='Cuatro pasos. <span class="c">Cero</span> enredos.' lead="Así trabajamos contigo, de la primera llamada al lanzamiento." />
+    <ol class="steps" data-steps>
+      <span class="line" aria-hidden="true"><span class="line-fill" data-line-fill></span></span>
+      {steps.map((s) => (
+        <li class="step" data-step>
+          <span class="node" aria-hidden="true"><span></span></span>
+          <div class="step-body panel">
+            <span class="hud-label">Paso {s.n}</span>
+            <h3>{s.t}</h3>
+            <p>{s.d}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .steps { position: relative; list-style: none; margin: 0 auto; padding: 0; max-width: 820px; display: grid; gap: 56px; }
+  .line { position: absolute; left: 23px; top: 24px; bottom: 24px; width: 2px; background: var(--linea); }
+  .line-fill { position: absolute; inset: 0; background: var(--reactor); box-shadow: 0 0 12px var(--reactor); transform-origin: top; transform: scaleY(0); }
+  .step { position: relative; display: grid; grid-template-columns: 48px 1fr; gap: 28px; align-items: start; }
+  .node { width: 48px; height: 48px; display: grid; place-items: center; background: var(--noche); border: 2px solid var(--linea); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); transition: border-color .4s, background .4s; position: relative; z-index: 1; }
+  .node span { width: 12px; height: 12px; border-radius: 50%; background: var(--linea); transition: background .4s, box-shadow .4s; }
+  .step.on .node { background: var(--reactor-suave); }
+  .step.on .node span { background: var(--dorado); box-shadow: 0 0 14px var(--dorado); }
+  .step-body { transition: border-color .4s, opacity .4s, transform .4s; opacity: .45; transform: translateX(12px); }
+  .step.on .step-body { opacity: 1; transform: none; border-color: rgba(46, 230, 255, .4); }
+  .step-body h3 { font-size: 26px; margin: 8px 0 6px; }
+  .step-body p { color: var(--tinta-suave); margin: 0; }
+  @media (prefers-reduced-motion: reduce) { .step-body { opacity: 1; transform: none; } .line-fill { transform: none; } }
+</style>

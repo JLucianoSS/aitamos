@@ -1,0 +1,43 @@
+---
+/** Silueta de ciudad generada con semilla fija. `layer` = far | near */
+interface Props { layer: 'far' | 'near'; seed?: number }
+const { layer, seed: s0 = layer === 'far' ? 11 : 29 } = Astro.props;
+let seed = s0;
+const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+const W = 2400, H = 500;
+const far = layer === 'far';
+const fill = far ? '#0B1426' : '#050910';
+type B = { x: number; w: number; h: number; wins: { x: number; y: number; gold: boolean }[] };
+const buildings: B[] = [];
+let x = -20;
+while (x < W) {
+  const w = 50 + rand() * (far ? 110 : 140);
+  // hueco en el centro para que la torre respire
+  const nearCenter = Math.abs(x + w / 2 - W / 2) < (far ? 120 : 220);
+  const h = nearCenter ? 30 + rand() * 50 : (far ? 120 + rand() * 280 : 50 + rand() * 210);
+  const wins: B['wins'] = [];
+  for (let wy = H - h + 14; wy < H - 10; wy += far ? 16 : 20) {
+    for (let wx = x + 8; wx < x + w - 10; wx += far ? 12 : 16) {
+      if (rand() < (far ? 0.12 : 0.08)) wins.push({ x: wx, y: wy, gold: rand() < (far ? 0.25 : 0.6) });
+    }
+  }
+  buildings.push({ x, w, h, wins });
+  x += w + (rand() < 0.3 ? 6 : 0);
+}
+---
+<svg class={`skyline skyline-${layer}`} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  {buildings.map((b) => (
+    <g>
+      <rect x={b.x} y={H - b.h} width={b.w} height={b.h} fill={fill} />
+      {far && <rect x={b.x} y={H - b.h} width={b.w} height="1.5" fill="#2EE6FF" opacity=".15" />}
+      {b.wins.map((w) => (
+        <rect x={w.x} y={w.y} width={far ? 4 : 6} height={far ? 3 : 4} fill={w.gold ? '#FFB627' : '#2EE6FF'} opacity={far ? 0.35 : 0.55} />
+      ))}
+    </g>
+  ))}
+</svg>
+
+<style>
+  .skyline { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; }
+</style>
