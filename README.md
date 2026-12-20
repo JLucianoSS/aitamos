@@ -1,7 +1,7 @@
 # AItamos — landing "La torre"
 
 Landing de AItamos hecha con **Astro**, **GSAP + ScrollTrigger** y **Lenis**.
-La página es una torre: arriba ves la ciudad de noche y la torre con el logo, al bajar la cámara sube a la cima y entra, y luego desciendes en ascensor piso por piso. Cada piso es una sección.
+La página es una torre y una sola cámara la recorre: primero se acerca a la cima con el logo, luego baja por la misma torre piso por piso (cada piso es una sección) y al final llega a la entrada, cuyas puertas se abren para mostrar el contacto.
 
 ## Cómo correrlo en tu compu
 
@@ -25,13 +25,11 @@ Eso crea la carpeta `dist/`. Sube **el contenido** de `dist/` a la carpeta `publ
 | Archivo | Qué es |
 | --- | --- |
 | `src/pages/index.astro` | El orden de los pisos |
-| `src/floors.ts` | La lista de pisos que usa el indicador de ascensor |
-| `src/components/Hero.astro` | La escena inicial: cielo, ciudad y torre |
-| `src/components/Tower.astro` | El dibujo de la torre (SVG) |
-| `src/components/Elevator.astro` | El indicador de piso fijo a la derecha |
-| `src/components/Shaft.astro` | El "viaje en ascensor" entre pisos |
+| `src/components/Hero.astro` | El texto del inicio |
+| `src/components/World.astro` | El fondo fijo: cielo, ciudad, torre y la capa oscura que se aplica al bajar |
+| `src/components/Tower.astro` | El dibujo de la torre (SVG), de la corona a las puertas de la entrada |
 | `src/components/floors/` | Un archivo por piso: Control (07), LabIA (06), TallerWeb (05), Estudio (04), Protocolo (03), Archivo (02), Boveda (01), Lobby |
-| `src/scripts/tower.ts` | Todas las animaciones de scroll |
+| `src/scripts/tower.ts` | La cámara y todas las animaciones de scroll. La cámara mueve el viewBox del SVG, por eso el zoom se ve nítido |
 | `src/styles/global.css` | Colores, tipografías y espacios del manual de marca |
 
 ## Antes de publicar, cambia esto

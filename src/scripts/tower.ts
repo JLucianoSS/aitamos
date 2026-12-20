@@ -26,7 +26,6 @@ export function initTower() {
   if (reduce) {
     document.documentElement.classList.add('no-motion');
     showFinalStates();
-    setupElevator();
     return;
   }
   document.documentElement.classList.add('motion');
@@ -37,9 +36,8 @@ export function initTower() {
   gsap.ticker.lagSmoothing(0);
 
   heroScene();
-  shafts();
   reveals();
-  decrypt();
+  titles();
   counters();
   labScene();
   buildScene();
@@ -47,8 +45,6 @@ export function initTower() {
   protocolScene();
   tilt();
   doorsScene();
-  // el ascensor se crea al final para que mida la página con todos los pines ya puestos
-  setupElevator();
 
   document.fonts?.ready.then(() => ScrollTrigger.refresh());
 }
@@ -69,72 +65,134 @@ function setupAnchors(reduce: boolean) {
   );
 }
 
-/* ---------- indicador de ascensor ---------- */
-function setupElevator() {
-  const el = $('.elevator');
-  const num = $('[data-el-num]');
-  const name = $('[data-el-name]');
-  const car = $('[data-el-car]');
-  if (!el || !num || !name) return;
+/* ---------- la cámara ----------
+   Una sola cámara recorre la torre de principio a fin, en tres tramos:
+   A) inicio: se acerca a la corona con el logo
+   B) pisos: baja por la torre mientras pasan las secciones
+   C) lobby: llega a la entrada y se acerca a las puertas, que luego se abren
+   El zoom NO escala una imagen: cambia el viewBox del SVG, así todo se redibuja en vectores y se ve nítido. */
+const CROWN = { x: 300, y: 146 };
+const DOOR = { x: 300, y: 1732 };
+const cam = { a: 0, b: 0, r: 0, c: 0 };
+const ARRIVE_Y = 1430; // hasta aquí baja la cámara mientras hay contenido encima
+let topParts: SVGElement[] = [];
+let fog: HTMLElement | null = null;
+let svg: SVGSVGElement | null = null;
+let shade: HTMLElement | null = null;
 
-  ScrollTrigger.create({
-    trigger: '#piso-07',
-    start: 'top 70%',
-    onEnter: () => el.classList.add('is-on'),
-    onLeaveBack: () => el.classList.remove('is-on'),
-  });
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const geo = (a: number, b: number, t: number) => a * Math.pow(b / a, t);
+const clamp01 = (t: number) => Math.min(1, Math.max(0, t));
+const smooth = (t: number) => t * t * (3 - 2 * t);
 
-  $$('[data-floor]').forEach((sec) => {
-    ScrollTrigger.create({
-      trigger: sec,
-      start: 'top 50%',
-      end: 'bottom 50%',
-      onToggle: (self) => {
-        if (!self.isActive) return;
-        num.textContent = sec.dataset.floor ?? '';
-        name.textContent = sec.dataset.floorName ?? '';
-        $$('[data-el-link]').forEach((a) => a.classList.toggle('is-active', a.dataset.elLink === sec.id));
-      },
-    });
-  });
+function renderCamera() {
+  if (!svg) return;
+  const W = innerWidth, H = innerHeight;
+  const wide = W > 820;
+  const s0 = ((wide ? 1.02 : 0.92) * H) / 1800;          // vista general
+  const sCrown = s0 * 8;                                     // corona en primer plano
+  const sBody = (wide ? 0.55 : 0.95) * W / 200;               // bajando por la fachada
+  const sDoor = Math.max(W / 120, H / 136);                  // puertas llenando la pantalla
 
-  if (car) {
-    ScrollTrigger.create({
-      trigger: '#piso-07',
-      start: 'top 50%',
-      endTrigger: '#lobby',
-      end: 'top 50%',
-      onUpdate: (self) => { car.style.top = `calc(${self.progress * 100}% - ${self.progress * 24}px)`; },
-    });
+  syncDoors(sDoor);
+
+  let sc: number, x: number, y: number; // escala y punto de la torre que va al centro de la pantalla
+  let shadeOp = 0;
+
+  // el letrero se apaga del todo apenas empieza la bajada (la corona sigue encendida)
+  const topOp = cam.c > 0 || cam.r > 0 ? 0 : 1 - clamp01(cam.b / 0.02);
+  topParts.forEach((el) => (el.style.opacity = String(topOp)));
+  // la neblina del suelo se va al acercarnos a las puertas, para que calcen con las animadas
+  if (fog) fog.style.opacity = String(1 - clamp01(cam.c * 1.5));
+
+  if (cam.c > 0) {
+    // C) llegamos: la cámara se acerca a las puertas (sin contenido encima)
+    const t = smooth(cam.c);
+    sc = geo(sBody, sDoor, t);
+    x = DOOR.x;
+    y = lerp(1700, DOOR.y, t);
+    shadeOp = 0;
+  } else if (cam.r > 0) {
+    // tramo limpio: el contenido ya se fue, la torre se aclara y aparece la entrada
+    sc = sBody;
+    x = CROWN.x;
+    y = lerp(ARRIVE_Y, 1700, smooth(cam.r));
+    shadeOp = lerp(0.92, 0, smooth(clamp01((cam.r - 0.25) / 0.6)));
+  } else if (cam.b > 0) {
+    // B) bajando por los pisos con la torre bien oscurecida
+    const t = cam.b;
+    sc = geo(sCrown, sBody, smooth(clamp01(t / 0.08)));
+    x = CROWN.x;
+    y = lerp(CROWN.y, ARRIVE_Y, t);
+    shadeOp = lerp(0, 0.92, clamp01((t - 0.012) / 0.03));
+  } else {
+    // tramo A: la corona viaja de su lugar inicial al centro mientras se acerca
+    const p = cam.a;
+    const vx0 = 300 - ((wide ? 0.62 : 0.5) * W) / s0;
+    const vy0 = 1800 - ((wide ? 1.08 : 1.04) * H) / s0;
+    const X0 = (CROWN.x - vx0) * s0, Y0 = (CROWN.y - vy0) * s0;
+    sc = geo(s0, sCrown, p);
+    const X = lerp(X0, W / 2, p), Y = lerp(Y0, H / 2, p);
+    svg.setAttribute('viewBox', `${CROWN.x - X / sc} ${CROWN.y - Y / sc} ${W / sc} ${H / sc}`);
+    if (shade) shade.style.opacity = '0';
+    return;
   }
+  svg.setAttribute('viewBox', `${x - W / 2 / sc} ${y - H / 2 / sc} ${W / sc} ${H / sc}`);
+  if (shade) shade.style.opacity = String(shadeOp);
 }
 
-/* ---------- hero: la cámara sube a la cima y entra ---------- */
-function heroScene() {
-  const mm = gsap.matchMedia();
-  mm.add({ wide: '(min-width: 821px)', narrow: '(max-width: 820px)' }, (ctx) => {
-    const { wide } = ctx.conditions as { wide: boolean };
-    const tl = gsap.timeline({
-      scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=220%', scrub: 1, pin: true, anticipatePin: 1 },
-    });
-    tl.to('.hero-copy', { y: -140, opacity: 0, ease: 'none', duration: 0.22 }, 0)
-      .to('.scroll-cue', { opacity: 0, duration: 0.08 }, 0)
-      .to('.stars', { yPercent: 8, ease: 'none', duration: 1 }, 0)
-      .to('.layer-far', { yPercent: 30, ease: 'none', duration: 1 }, 0)
-      .to('.layer-near', { yPercent: 75, ease: 'none', duration: 1 }, 0);
-    if (wide) tl.to('.tower-wrap', { left: '50%', ease: 'power1.inOut', duration: 0.3 }, 0);
-    tl.to('.tower-wrap', { scale: 7.5, y: '43vh', ease: 'power2.in', duration: 0.78 }, 0.2)
-      .to('.hero-flash', { opacity: 1, ease: 'none', duration: 0.18 }, 0.82);
+/* Las puertas animadas del lobby usan las mismas coordenadas que las de la torre:
+   les damos el mismo encuadre que la cámara en su punto final, así el cambio es invisible. */
+let doorEls: { el: HTMLElement; svg: SVGSVGElement; side: string }[] = [];
+function syncDoors(sDoor: number) {
+  if (!doorEls.length) {
+    doorEls = $$('[data-door]').map((el) => ({ el, svg: $<SVGSVGElement>('svg', el)!, side: el.dataset.door ?? 'l' }));
+  }
+  const visible = cam.c >= 0.985 ? '1' : '0';
+  doorEls.forEach(({ el, svg, side }) => {
+    const w = el.clientWidth / sDoor, h = el.clientHeight / sDoor;
+    const y0 = DOOR.y - innerHeight / 2 / sDoor;
+    svg.setAttribute('viewBox', `${side === 'l' ? 300 - w : 300} ${y0} ${w} ${h}`);
+    el.style.opacity = visible;
   });
 }
 
-/* ---------- viaje en ascensor entre pisos ---------- */
-function shafts() {
-  $$('[data-shaft]').forEach((s) => {
-    const tl = gsap.timeline({ scrollTrigger: { trigger: s, start: 'top bottom', end: 'bottom top', scrub: true } });
-    tl.fromTo($('[data-shaft-bars]', s), { yPercent: 35 }, { yPercent: -35, ease: 'none' }, 0)
-      .fromTo($('.shaft-read', s), { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, ease: 'power2.out', duration: 0.45 }, 0)
-      .to($('.shaft-read', s), { scale: 1.15, opacity: 0, ease: 'power2.in', duration: 0.4 }, 0.6);
+function heroScene() {
+  svg = $<SVGSVGElement>('[data-tower]');
+  shade = $('[data-world-shade]');
+  topParts = $$<SVGElement>('.tw-sign, .tw-halo, .tw-beam'); // la corona con el logo se queda encendida
+  fog = $('.ground-fog');
+  if (!svg) return;
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  renderCamera();
+  window.addEventListener('resize', renderCamera);
+
+  // A) inicio
+  const tl = gsap.timeline({
+    scrollTrigger: { trigger: '.hero', start: 'top top', end: '+=200%', scrub: 1, pin: true, anticipatePin: 1 },
+  });
+  tl.to('.hero-copy', { y: -140, opacity: 0, ease: 'none', duration: 0.22 }, 0)
+    .to('.scroll-cue', { opacity: 0, duration: 0.08 }, 0)
+    .to('.stars', { yPercent: 8, ease: 'none', duration: 1 }, 0)
+    .to('.layer-far', { yPercent: 40, opacity: 0, ease: 'none', duration: 1 }, 0)
+    .to('.layer-near', { yPercent: 90, ease: 'none', duration: 1 }, 0)
+    .to(cam, { a: 1, ease: 'power2.inOut', duration: 0.88, onUpdate: renderCamera }, 0.12);
+
+  // B) bajando piso por piso
+  ScrollTrigger.create({
+    trigger: '#piso-07', start: 'top bottom',
+    endTrigger: '#llegada', end: 'top bottom',
+    scrub: 1.2,
+    refreshPriority: -1, // se mide después de los pines de los pisos
+    onUpdate: (st) => { cam.b = st.progress; renderCamera(); },
+  });
+
+  // tramo limpio antes de la entrada
+  ScrollTrigger.create({
+    trigger: '#llegada', start: 'top bottom', end: 'bottom bottom',
+    scrub: 1,
+    refreshPriority: -1,
+    onUpdate: (st) => { cam.r = st.progress; renderCamera(); },
   });
 }
 
@@ -154,30 +212,14 @@ function reveals() {
   );
 }
 
-/* ---------- títulos que se "descifran" ---------- */
-const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*<>/\\';
-function decrypt() {
-  $$('[data-decrypt]').forEach((h) => {
-    const nodes: { node: Text; text: string }[] = [];
-    const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
-    while (walker.nextNode()) nodes.push({ node: walker.currentNode as Text, text: walker.currentNode.textContent ?? '' });
-    ScrollTrigger.create({
-      trigger: h,
-      start: 'top 85%',
-      once: true,
-      onEnter: () => {
-        const state = { p: 0 };
-        gsap.to(state, {
-          p: 1, duration: 1.1, ease: 'power2.out',
-          onUpdate: () => nodes.forEach(({ node, text }) => {
-            const shown = Math.floor(text.length * state.p);
-            node.textContent = text.slice(0, shown) + text.slice(shown).replace(/\S/g, () => GLYPHS[(Math.random() * GLYPHS.length) | 0]);
-          }),
-          onComplete: () => nodes.forEach(({ node, text }) => (node.textContent = text)),
-        });
-      },
-    });
-  });
+/* ---------- títulos: aparición suave ---------- */
+function titles() {
+  $$('[data-decrypt]').forEach((h) =>
+    gsap.from(h, {
+      y: 28, opacity: 0, filter: 'blur(6px)', duration: 1.1, ease: 'power3.out', clearProps: 'filter',
+      scrollTrigger: { trigger: h, start: 'top 88%' },
+    }),
+  );
 }
 
 function counters() {
@@ -276,12 +318,22 @@ function tilt() {
   });
 }
 
-/* ---------- lobby: se abren las puertas ---------- */
+/* ---------- lobby: llegamos a la entrada y se abren las puertas ---------- */
 function doorsScene() {
-  const tl = gsap.timeline({ scrollTrigger: { trigger: '[data-pin-doors]', start: 'top top', end: '+=90%', pin: true, scrub: 1 } });
-  tl.to('[data-door="l"]', { xPercent: -100, ease: 'power2.inOut' }, 0)
-    .to('[data-door="r"]', { xPercent: 100, ease: 'power2.inOut' }, 0)
-    .from('.lobby-content', { scale: 0.88, opacity: 0.2, ease: 'power2.out' }, 0.1);
+  // C) la cámara se acerca a las puertas mientras el lobby entra en pantalla
+  ScrollTrigger.create({
+    trigger: '#lobby', start: 'top bottom', end: 'top top', scrub: 1,
+    onUpdate: (st) => { cam.c = st.progress; renderCamera(); },
+  });
+  window.addEventListener('resize', renderCamera);
+  // luego las puertas (ya a tamaño completo) se abren
+  const tl = gsap.timeline({ scrollTrigger: { trigger: '[data-pin-doors]', start: 'top top', end: '+=110%', pin: true, scrub: 1 } });
+  tl.to('[data-door="l"]', { xPercent: -100, ease: 'power2.inOut', duration: 1 }, 0.1)
+    .to('[data-door="r"]', { xPercent: 100, ease: 'power2.inOut', duration: 1 }, 0.1)
+    // el fondo del lobby aparece justo antes de abrir, así detrás de las puertas ya está el lobby
+    .to('[data-lobby-bg]', { opacity: 1, ease: 'none', duration: 0.04 }, 0.05)
+    .to('.lobby-glow', { opacity: 1, ease: 'none', duration: 0.4 }, 0.15)
+    .fromTo('.lobby-content', { scale: 0.9, opacity: 0 }, { scale: 1, opacity: 1, ease: 'power2.out', duration: 0.7 }, 0.35);
 }
 
 /* ---------- sin movimiento: todo en su estado final ---------- */

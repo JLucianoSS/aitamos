@@ -20,14 +20,18 @@ for (let y = TOP + 26; y < BASE - 10; y += 22) {
       const x = side < 0 ? CX - h + t * h : CX + t * h;
       const r = rand();
       if (r < 0.35) continue;
+      if (y > 1610 && Math.abs(x - CX) < 84) continue; // espacio para la entrada
       windows.push({ x: x - 4, y, o: r > 0.9 ? 0.95 : r > 0.7 ? 0.55 : 0.18, gold: r > 0.97 });
     }
   }
 }
+// losas de piso: una franja de luz cada 220 unidades
+const slabs = [] as { y: number; h: number }[];
+for (let y = TOP + 110; y < 1600; y += 220) slabs.push({ y, h: halfAt(y) });
 const edgeL = `M${CX - 68},${TOP} L${CX - 130},${BASE}`;
 const edgeR = `M${CX + 68},${TOP} L${CX + 130},${BASE}`;
 ---
-<svg class="tower-svg" viewBox="0 0 600 1800" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<svg class="tower-svg" data-tower viewBox="0 0 600 1800" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
   <defs>
     <filter id="tw-glow" x="-50%" y="-50%" width="200%" height="200%">
       <feGaussianBlur stdDeviation="5" result="b" />
@@ -71,11 +75,46 @@ const edgeR = `M${CX + 68},${TOP} L${CX + 130},${BASE}`;
   <circle cx="480" cy="529" r="3" fill="#FFB627" class="tw-blink" />
   <circle cx="420" cy="529" r="2" fill="#FFB627" opacity=".7" />
 
-  <!-- costuras de luz -->
-  <g filter="url(#tw-glow)" class="tw-seams">
-    <path d={edgeL} stroke="#2EE6FF" stroke-width="2" stroke-opacity=".7" />
-    <path d={edgeR} stroke="#2EE6FF" stroke-width="2" stroke-opacity=".5" />
-    <path d={`M${CX},${TOP} L${CX},${BASE}`} stroke="#2EE6FF" stroke-width="1.5" stroke-opacity=".35" />
+  <!-- losas de piso -->
+  <g class="tw-slabs">
+    {slabs.map((f) => (
+      <g>
+        <rect x={CX - f.h - 6} y={f.y - 5} width={f.h * 2 + 12} height="10" fill="#2EE6FF" opacity=".08" />
+        <rect x={CX - f.h - 4} y={f.y - 1} width={f.h * 2 + 8} height="2.5" fill="#2EE6FF" opacity=".75" />
+        <rect x={CX - 10} y={f.y - 2} width="20" height="4" rx="2" fill="#FFB627" opacity=".9" />
+      </g>
+    ))}
+  </g>
+
+  <!-- costuras de luz (el brillo se hace con trazos superpuestos, sin filtros, para que el zoom sea fluido) -->
+  <g class="tw-seams" fill="none" stroke-linecap="round">
+    <path d={edgeL} stroke="#2EE6FF" stroke-width="10" stroke-opacity=".08" />
+    <path d={edgeL} stroke="#2EE6FF" stroke-width="4" stroke-opacity=".2" />
+    <path d={edgeL} stroke="#2EE6FF" stroke-width="2" stroke-opacity=".8" />
+    <path d={edgeR} stroke="#2EE6FF" stroke-width="10" stroke-opacity=".06" />
+    <path d={edgeR} stroke="#2EE6FF" stroke-width="2" stroke-opacity=".55" />
+    <path d={`M${CX},${TOP} L${CX},1630`} stroke="#2EE6FF" stroke-width="6" stroke-opacity=".06" />
+    <path d={`M${CX},${TOP} L${CX},1630`} stroke="#2EE6FF" stroke-width="1.5" stroke-opacity=".4" />
+  </g>
+
+  <!-- planta baja: la entrada del lobby -->
+  <g class="tw-entrance">
+    <rect x="-400" y="1800" width="1400" height="300" fill="#060A12" />
+    <rect x="-400" y="1800" width="1400" height="2" fill="#2EE6FF" opacity=".25" />
+    <ellipse cx="300" cy="1806" rx="160" ry="10" fill="#2EE6FF" opacity=".12" />
+    <!-- marquesina -->
+    <polygon points="214,1638 386,1638 376,1652 224,1652" fill="#16213A" stroke="#2EE6FF" stroke-width="1.5" />
+    <rect x="224" y="1651" width="152" height="2" fill="#FFB627" opacity=".9" />
+    <!-- marco -->
+    <rect x="236" y="1660" width="128" height="140" fill="#0B1322" stroke="#2EE6FF" stroke-width="2.5" />
+    <rect x="232" y="1656" width="136" height="148" fill="none" stroke="#2EE6FF" stroke-width="8" stroke-opacity=".1" />
+    <!-- puertas: iguales a las del lobby -->
+    <rect x="240" y="1664" width="59" height="136" fill="#121C31" />
+    <rect x="301" y="1664" width="59" height="136" fill="#121C31" />
+    <rect x="299" y="1664" width="2" height="136" fill="#2EE6FF" />
+    <rect x="296" y="1664" width="8" height="136" fill="#2EE6FF" opacity=".15" />
+    <text x="295" y="1734" text-anchor="end" font-family="'Chakra Petch', Arial, sans-serif" font-size="6" font-weight="700" fill="#2EE6FF">AI</text>
+    <text x="305" y="1734" font-family="'Chakra Petch', Arial, sans-serif" font-size="6" font-weight="700" fill="#E8F1FF">tamos</text>
   </g>
 
   <!-- cuello y letrero -->

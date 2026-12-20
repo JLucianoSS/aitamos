@@ -1,8 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
-import Elevator from '../components/Elevator.astro';
-import Shaft from '../components/Shaft.astro';
+import World from '../components/World.astro';
 import Control from '../components/floors/Control.astro';
 import LabIA from '../components/floors/LabIA.astro';
 import TallerWeb from '../components/floors/TallerWeb.astro';
@@ -14,23 +13,18 @@ import Lobby from '../components/floors/Lobby.astro';
 ---
 <Base>
   <a class="sr-only" href="#piso-07">Saltar al contenido</a>
-  <Elevator />
+  <World />
   <main>
     <Hero />
     <Control />
-    <Shaft to="06" name="Laboratorio de IA" />
     <LabIA />
-    <Shaft to="05" name="Taller web" />
     <TallerWeb />
-    <Shaft to="04" name="Estudio de contenido" />
     <Estudio />
-    <Shaft to="03" name="Protocolo" />
     <Protocolo />
-    <Shaft to="02" name="Archivo" />
     <Archivo />
-    <Shaft to="01" name="Bóveda" />
     <Boveda />
-    <Shaft to="L" name="Lobby" />
+    <!-- tramo sin contenido: la cámara llega limpia a la entrada de la torre -->
+    <div id="llegada" class="llegada" aria-hidden="true"></div>
     <Lobby />
   </main>
   <script>
@@ -38,3 +32,8 @@ import Lobby from '../components/floors/Lobby.astro';
     initTower();
   </script>
 </Base>
+
+<style>
+  .llegada { height: 140vh; }
+  :global(html:not(.motion)) .llegada { display: none; }
+</style>
